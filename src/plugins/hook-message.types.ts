@@ -1,3 +1,4 @@
+import type { ReplyPayload } from "../auto-reply/reply-payload.js";
 import type { MessageHookMediaFact } from "../hooks/message-hook-media.js";
 import type { DiagnosticTraceContext } from "../infra/diagnostic-trace-context.js";
 import type { PluginConversationBinding } from "./conversation-binding.types.js";
@@ -148,6 +149,13 @@ export type PluginHookInboundClaimEvent = PluginHookInboundMessageFacts & {
   commandAuthorized?: boolean;
   senderIsOwner?: boolean;
   wasMentioned?: boolean;
+};
+
+export type PluginHookInboundClaimResult = {
+  handled: boolean;
+  /** Required routes accept only after the owner has committed custody. */
+  disposition?: "accepted" | "retryable" | "blocked";
+  reply?: ReplyPayload;
 };
 
 type PluginHookInboundMessageFacts = {
