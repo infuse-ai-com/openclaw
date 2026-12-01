@@ -386,6 +386,10 @@ Preview streaming is **on by default** in `partial` mode. Configure via `channel
     - `partial` (default): one preview post that is edited as the reply grows, then finalized with the complete answer.
     - `block` rotates the preview between completed text and tool-activity blocks, so each block stays visible as its own post instead of being overwritten in place. Parallel and consecutive tool updates share the current tool-activity post.
     - `progress` shows a status preview (thinking and tool activity, no partial answer text) while generating, then finalizes that preview with the answer.
+      Set `streaming.progress.finalDelivery: "separate"` to show progress in a
+      `custom_openclaw_progress` post and send the answer as a new ordinary post.
+      OpenClaw removes the progress post after confirmed final delivery and
+      retains it if the final send fails. The default is `"in-place"`.
     - `off` disables preview streaming. With `streaming.block.enabled: true`, completed assistant blocks are still delivered as normal block replies (separate posts) rather than a single coalesced final post.
 
   </Accordion>
