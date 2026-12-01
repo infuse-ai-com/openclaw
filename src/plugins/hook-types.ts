@@ -340,6 +340,8 @@ type PluginHookAfterCompactionEvent = {
 
 export type PluginHookInboundClaimResult = {
   handled: boolean;
+  /** Required routes accept only after the owner has committed custody. */
+  disposition?: "accepted" | "retryable" | "blocked";
   reply?: ReplyPayload;
 };
 

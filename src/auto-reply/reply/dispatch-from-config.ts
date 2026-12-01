@@ -1,4 +1,6 @@
+import { normalizeOptionalString } from "@openclaw/normalization-core/string-coerce";
 import { scopePreparedModelRuntimeLease } from "../../agents/prepared-model-runtime-generation-scope.js";
+import { dispatchRequiredConversationIngress } from "../../plugins/required-conversation-routes.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { getGroupThreadTurn } from "../group-thread-context.js";
 import { isDispatchReplyOperationAbortedError } from "./dispatch-from-config.abort.js";
@@ -39,6 +41,45 @@ async function dispatchReplyFromConfigWithQueuePolicy(
   inputParams: DispatchFromConfigParams,
   allowActiveQueueResolution: boolean,
 ): Promise<DispatchFromConfigResult> {
+  const { ctx } = inputParams;
+  const nativeChannelId = normalizeOptionalString(ctx.NativeChannelId);
+  const nativeChannel =
+    normalizeOptionalString(ctx.OriginatingChannel) ??
+    normalizeOptionalString(ctx.Surface) ??
+    normalizeOptionalString(ctx.Provider);
+  if (ctx.InternalTurnSource === undefined && nativeChannelId && nativeChannel) {
+    const required = await dispatchRequiredConversationIngress({
+      scope: {
+        channel: nativeChannel,
+        accountId: normalizeOptionalString(ctx.AccountId) ?? "default",
+        conversationId: nativeChannelId,
+        threadId:
+          ctx.MessageThreadId === undefined
+            ? undefined
+            : normalizeOptionalString(String(ctx.MessageThreadId)),
+      },
+      event: {
+        channel: nativeChannel,
+        content: ctx.Body ?? "",
+        body: ctx.BodyForAgent ?? ctx.Body,
+        messageId: ctx.MessageSid,
+        senderId: ctx.SenderId,
+        isGroup: ctx.ChatType !== "direct",
+        wasMentioned: ctx.WasMentioned,
+      },
+      context: { agentId: ctx.AgentId, sessionKey: ctx.SessionKey },
+    });
+    if (required.status === "accepted") {
+      return {
+        queuedFinal: false,
+        counts: inputParams.dispatcher.getQueuedCounts(),
+        deliberateSilentTerminalReply: true,
+      };
+    }
+    if (required.status !== "unmanaged") {
+      throw new Error(`Required conversation owner ${required.status}: ${required.reason}`);
+    }
+  }
   const source = await prepareReplySourceInput(
     inputParams.ctx,
     inputParams.cfg,

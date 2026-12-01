@@ -77,6 +77,9 @@ const MAX_INSTRUCTIONS_BYTES = 256 * 1024;
 const loadAttachments = createLazyRuntimeModule(() => import("./host-hook-attachments.js"));
 const loadHookState = createLazyRuntimeModule(() => import("./host-hook-state.js"));
 const loadSteering = createLazyRuntimeModule(() => import("./host-hook-steering.js"));
+const loadConversationRoutes = createLazyRuntimeModule(
+  () => import("./required-conversation-routes.js"),
+);
 
 const HOST_OWNED_AGENT_EVENT_STREAMS = new Set<string>([
   "lifecycle",
@@ -231,6 +234,24 @@ export function createPluginRegistry(registryOptions: PluginRegistryParams) {
       capturePluginLifecycleAuthority(getPluginRecordRegistry(registry, record), record, {
         registration: true,
       })?.() === true;
+    const resolveConversationRoutes = async () => {
+      const { createRequiredConversationRoutes } = await loadConversationRoutes();
+      return createRequiredConversationRoutes(
+        {
+          pluginId: record.id,
+          pluginName: record.name,
+          pluginRoot: record.rootDir ?? record.source,
+        },
+        () => {
+          if (
+            registryParams.activateGlobalSideEffects === false ||
+            !shouldCommitWorkflowSideEffect()
+          ) {
+            throw new Error("Conversation route plugin owner is not active");
+          }
+        },
+      );
+    };
     // Run-local scratch state bridges admitted hooks and services without
     // granting a scoped registration process-global workflow side effects.
     const shouldAccessRunContext = () =>
@@ -288,6 +309,10 @@ export function createPluginRegistry(registryOptions: PluginRegistryParams) {
         ...(registrationCapabilities.capabilityHandlers
           ? {
               ...bound,
+              conversationRoutes: {
+                protect: async (route) => (await resolveConversationRoutes()).protect(route),
+                inspect: async (scope) => (await resolveConversationRoutes()).inspect(scope),
+              },
               registerHook: (events, handler, opts) =>
                 bound.registerHook(events, handler, opts, params.config, params.pluginConfig),
               registerSpeechProvider: bindCapabilityRegistrar(bound.registerSpeechProvider),

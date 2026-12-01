@@ -24,6 +24,7 @@ import { registerMattermostInteractions } from "./monitor-interactions.js";
 import { createMattermostModelPickerInteractionHandler } from "./monitor-model-picker.js";
 import { createMattermostPostHandler } from "./monitor-posts.js";
 import { createMattermostReactionHandler } from "./monitor-reactions.js";
+import { dispatchMattermostRequiredOwner } from "./monitor-required-owner.js";
 import { createMattermostMonitorResources } from "./monitor-resources.js";
 import { registerMattermostMonitorSlashCommands } from "./monitor-slash.js";
 import type { MattermostMonitorContext } from "./monitor-types.js";
@@ -326,6 +327,9 @@ export async function monitorMattermostProvider(opts: MonitorMattermostOpts = {}
       if (shutdown.signal.aborted || turnAdoptionLifecycle.abortSignal.aborted) {
         await fanInChannelIngressLifecycles([turnAdoptionLifecycle]).cancel();
         return { kind: "deferred" };
+      }
+      if (await dispatchMattermostRequiredOwner(monitor, post, payload)) {
+        return { kind: "completed" };
       }
       const entry = { post, payload, turnAdoptionLifecycle };
       pendingPosts.add(entry);
