@@ -23,6 +23,7 @@ export function createMattermostDraftStream(params: {
   client: MattermostClient;
   channelId: string;
   rootId?: string;
+  postType?: string;
   chunkText?: (text: string) => string[];
   log?: (message: string) => void;
   warn?: (message: string) => void;
@@ -111,6 +112,7 @@ export function createMattermostDraftStream(params: {
           channelId: params.channelId,
           message: normalized,
           rootId: params.rootId,
+          postType: params.postType,
         });
         target.postId = sent.id;
         target.lastProviderText = sent.message ?? normalized;
@@ -221,6 +223,7 @@ export function createMattermostDraftStream(params: {
             channelId: params.channelId,
             message: firstChunk,
             rootId: params.rootId,
+            postType: params.postType,
           });
           recordPublishedAssistantPart(firstPost.id, firstPost.message ?? firstChunk, 0);
         }
@@ -229,6 +232,7 @@ export function createMattermostDraftStream(params: {
             channelId: params.channelId,
             message: chunk,
             rootId: params.rootId,
+            postType: params.postType,
           });
           recordPublishedAssistantPart(post.id, post.message ?? chunk, publishedAssistantOffset);
         }
