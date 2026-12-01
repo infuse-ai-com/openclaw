@@ -131,6 +131,7 @@ export async function executePreparedReplyRun(
     shouldInjectGroupIntro,
     typingMode,
     terminalReplyExpectation,
+    reactionToolFinalByDefault,
   } = context;
   const {
     ctx,
@@ -625,6 +626,7 @@ export async function executePreparedReplyRun(
       extraSystemPrompt: extraSystemPromptParts.join("\n\n") || undefined,
       extraSystemPromptTurnContext,
       sourceReplyDeliveryMode,
+      reactionToolFinalByDefault,
       bootstrapContextMode: opts?.bootstrapContextMode,
       taskSuggestionDeliveryMode: opts?.taskSuggestionDeliveryMode,
       silentReplyPromptMode,

@@ -89,6 +89,7 @@ export type McpLoopbackRequestContext = {
   accountId?: string;
   inboundEventKind?: InboundEventKind;
   sourceReplyDeliveryMode?: SourceReplyDeliveryMode;
+  reactionToolFinalByDefault?: boolean;
   /** Immutable completion-only authority; never sourced from MCP request headers. */
   sourceReplyOnly?: boolean;
   taskSuggestionDeliveryMode?: TaskSuggestionDeliveryMode;

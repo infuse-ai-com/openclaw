@@ -319,7 +319,10 @@ function* createMessageToolSteps(
       const sourceReplyFinal =
         action === "send"
           ? resolveMessageToolSourceReplyFinal(params, options?.messageToolFinalByDefault)
-          : requestedSourceReplyFinal;
+          : (requestedSourceReplyFinal ??
+            (action === "react" && options?.reactionToolFinalByDefault === true
+              ? true
+              : undefined));
       delete params.final;
 
       const suppressedVisiblePayloadReason = sanitizeMessageToolVisiblePayload(

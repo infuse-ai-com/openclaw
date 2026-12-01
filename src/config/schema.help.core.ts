@@ -348,7 +348,9 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "acp.runtime.installCommand":
     "Optional operator install/setup command shown by `/acp install` and `/acp doctor` when ACP backend wiring is missing.",
   surfaces:
-    "Per-surface message policy overrides keyed by the resolved delivery surface id. Use this only when one deployed surface needs stricter silent-reply handling than the agent default.",
+    "Per-surface message policy overrides keyed by the resolved delivery surface id. Unset fields inherit the corresponding agent default.",
+  "surfaces.*.replyCompletion.group":
+    "Overrides agents.defaults.replyCompletion.group for ordinary group and channel turns on this surface.",
   "surfaces.*.silentReply":
     "Overrides group silent-reply policy for one resolved delivery surface. Unset fields inherit agents.defaults.silentReply. Direct chats and internal sessions always require a reply.",
   "agents.entries.*.skills":
