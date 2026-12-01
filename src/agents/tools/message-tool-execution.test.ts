@@ -494,6 +494,7 @@ describe("message tool terminal source actions", () => {
     name: string;
     args: Record<string, unknown>;
     chatType?: "group";
+    reactionToolFinalByDefault?: boolean;
     payload?: Record<string, unknown>;
     completes: boolean;
   }>([
@@ -515,6 +516,20 @@ describe("message tool terminal source actions", () => {
     },
     { name: "group terminal reaction", args: { final: true }, chatType: "group", completes: true },
     { name: "acknowledgment reaction", args: {}, completes: false },
+    {
+      name: "opted-in group reaction",
+      args: {},
+      chatType: "group",
+      reactionToolFinalByDefault: true,
+      completes: true,
+    },
+    {
+      name: "opted-in group acknowledgment with explicit final false",
+      args: { final: false },
+      chatType: "group",
+      reactionToolFinalByDefault: true,
+      completes: false,
+    },
     { name: "nonterminal reaction", args: { final: false }, completes: false },
     {
       name: "added reaction receipt",
@@ -567,108 +582,116 @@ describe("message tool terminal source actions", () => {
       args: { action: "send", message: "Done", final: true },
       completes: true,
     },
-  ])("records completion only for $name", async ({ args, chatType, payload, completes }) => {
-    const handleAction = vi.fn(
-      async ({ action, params, toolContext }: ChannelMessageActionContext) => {
-        if (action === "react") {
-          expect(resolveReactionMessageId({ args: params, toolContext })).toBe(
-            args.messageId ?? "inbound-1",
-          );
-        }
-        return jsonResult(payload ?? { ok: true });
-      },
-    );
-    registerMessageChannel(
-      {
-        ...workspaceTestPlugin,
-        actions: {
-          describeMessageTool: () => ({ actions: ["send", "react"] }),
-          providerOwnedReadGates: true,
-          handleAction,
+  ])(
+    "records completion only for $name",
+    async ({ args, chatType, reactionToolFinalByDefault, payload, completes }) => {
+      const handleAction = vi.fn(
+        async ({ action, params, toolContext }: ChannelMessageActionContext) => {
+          if (action === "react") {
+            expect(resolveReactionMessageId({ args: params, toolContext })).toBe(
+              args.messageId ?? "inbound-1",
+            );
+          }
+          return jsonResult(payload ?? { ok: true });
         },
-      },
-      "bundled",
-    );
-    const source = {
-      currentChannelProvider: "workspace",
-      currentChannelId: "C12345678",
-      currentMessagingTarget: "C12345678",
-      currentMessageId: "inbound-1",
-      currentChatType: chatType ?? ("direct" as const),
-    };
-    const sessionKey = `agent:main:workspace:${source.currentChatType}:C12345678`;
-    turnCapability = mintMessageActionTurnCapability({
-      agentId: "main",
-      runId: "terminal-action",
-      sessionKey,
-      requesterAccountId: "default",
-      toolContext: source,
-    });
-    setRuntimeConfigSnapshot(workspaceConfig);
-    const tool = createMessageTool({
-      config: workspaceConfig,
-      agentSessionKey: sessionKey,
-      agentId: "main",
-      runId: "terminal-action",
-      agentAccountId: "default",
-      messageActionTurnCapability: turnCapability,
-      ...source,
-      sourceReplyDeliveryMode: "automatic",
-    });
-
-    const result = await tool.execute("terminal-action", { action: "react", emoji: "👍", ...args });
-
-    expect(handleAction).toHaveBeenCalledTimes(args.dryRun ? 0 : 1);
-    if (completes) {
-      expect(result.details).toHaveProperty("messageDelivery.sourceReplyDelivered", true);
-    } else {
-      expect(result.details).not.toHaveProperty("messageDelivery.sourceReplyDelivered");
-    }
-    expect(
-      isDeliveredMessageToolOnlySourceReplyResult({
-        sourceReplyDeliveryMode: "automatic",
-        toolName: "message",
-        args: { action: "react", ...args },
-        result,
-      }),
-    ).toBe(completes);
-    if (!args.dryRun) {
-      const assistant = buildEmbeddedRunnerAssistant({
-        content: [{ type: "text", text: "NO_REPLY" }],
-      });
-      const delivery = readEmbeddedMessageDeliveryFact(
-        readToolResultDetails(result)?.messageDelivery,
       );
-      const attempt = makeEmbeddedRunnerAttempt({
-        assistantTexts: ["NO_REPLY"],
-        lastAssistant: assistant,
-        currentAttemptAssistant: assistant,
-        sourceReplyDelivered: delivery?.sourceReplyDelivered,
-        toolMetas: [{ toolName: "message", replaySafe: false }],
-        itemLifecycle: { startedCount: 1, completedCount: 1, activeCount: 0 },
-      });
-      const finalization = resolveSettledTurnFinalizationRequest({
-        runParams: {
-          sessionId: "terminal-action",
-          runId: "terminal-action",
-          workspaceDir: "/tmp/openclaw-test",
-          prompt: "React to this message without a text reply",
-          timeoutMs: 60_000,
-          trigger: "user",
-          terminalReplyExpectation: "required",
+      registerMessageChannel(
+        {
+          ...workspaceTestPlugin,
+          actions: {
+            describeMessageTool: () => ({ actions: ["send", "react"] }),
+            providerOwnedReadGates: true,
+            handleAction,
+          },
         },
-        attempt,
-        activeErrorContext: { provider: "openai", model: "gpt-5.6-luna" },
-        modelApi: "openai-responses",
-        executionContract: undefined,
-        payloadsWithToolMedia: [],
-        hasTerminalToolPresentation: false,
-        terminalState: resolveEmbeddedRunAttemptTerminalState({ attempt, assistant }),
-        settledTurnFinalizationAvailable: true,
+        "bundled",
+      );
+      const source = {
+        currentChannelProvider: "workspace",
+        currentChannelId: "C12345678",
+        currentMessagingTarget: "C12345678",
+        currentMessageId: "inbound-1",
+        currentChatType: chatType ?? ("direct" as const),
+      };
+      const sessionKey = `agent:main:workspace:${source.currentChatType}:C12345678`;
+      turnCapability = mintMessageActionTurnCapability({
+        agentId: "main",
+        runId: "terminal-action",
+        sessionKey,
+        requesterAccountId: "default",
+        toolContext: source,
       });
-      expect(finalization).toBeNull();
-    }
-  });
+      setRuntimeConfigSnapshot(workspaceConfig);
+      const tool = createMessageTool({
+        config: workspaceConfig,
+        agentSessionKey: sessionKey,
+        agentId: "main",
+        runId: "terminal-action",
+        agentAccountId: "default",
+        messageActionTurnCapability: turnCapability,
+        ...source,
+        sourceReplyDeliveryMode: "automatic",
+        reactionToolFinalByDefault,
+      });
+
+      const result = await tool.execute("terminal-action", {
+        action: "react",
+        emoji: "👍",
+        ...args,
+      });
+
+      expect(handleAction).toHaveBeenCalledTimes(args.dryRun ? 0 : 1);
+      if (completes) {
+        expect(result.details).toHaveProperty("messageDelivery.sourceReplyDelivered", true);
+      } else {
+        expect(result.details).not.toHaveProperty("messageDelivery.sourceReplyDelivered");
+      }
+      expect(
+        isDeliveredMessageToolOnlySourceReplyResult({
+          sourceReplyDeliveryMode: "automatic",
+          toolName: "message",
+          args: { action: "react", ...args },
+          result,
+        }),
+      ).toBe(completes);
+      if (!args.dryRun) {
+        const assistant = buildEmbeddedRunnerAssistant({
+          content: [{ type: "text", text: "NO_REPLY" }],
+        });
+        const delivery = readEmbeddedMessageDeliveryFact(
+          readToolResultDetails(result)?.messageDelivery,
+        );
+        const attempt = makeEmbeddedRunnerAttempt({
+          assistantTexts: ["NO_REPLY"],
+          lastAssistant: assistant,
+          currentAttemptAssistant: assistant,
+          sourceReplyDelivered: delivery?.sourceReplyDelivered,
+          toolMetas: [{ toolName: "message", replaySafe: false }],
+          itemLifecycle: { startedCount: 1, completedCount: 1, activeCount: 0 },
+        });
+        const finalization = resolveSettledTurnFinalizationRequest({
+          runParams: {
+            sessionId: "terminal-action",
+            runId: "terminal-action",
+            workspaceDir: "/tmp/openclaw-test",
+            prompt: "React to this message without a text reply",
+            timeoutMs: 60_000,
+            trigger: "user",
+            terminalReplyExpectation: "required",
+          },
+          attempt,
+          activeErrorContext: { provider: "openai", model: "gpt-5.6-luna" },
+          modelApi: "openai-responses",
+          executionContract: undefined,
+          payloadsWithToolMedia: [],
+          hasTerminalToolPresentation: false,
+          terminalState: resolveEmbeddedRunAttemptTerminalState({ attempt, assistant }),
+          settledTurnFinalizationAvailable: true,
+        });
+        expect(finalization).toBeNull();
+      }
+    },
+  );
 });
 
 describe("message tool group thread replies", () => {

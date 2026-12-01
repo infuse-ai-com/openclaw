@@ -107,6 +107,14 @@ describe("buildCliMcpGrantContext", () => {
     expect(buildGrant({ inputProvenance }).inputProvenance).toEqual(inputProvenance);
   });
 
+  it("carries admitted reaction completion in the run-bound grant", () => {
+    const grant = buildGrant({
+      inputProvenance: { kind: "external_user" },
+      reactionToolFinalByDefault: true,
+    });
+    expect(grant.reactionToolFinalByDefault).toBe(true);
+  });
+
   it("leaves the grant shape untouched for ordinary runs", () => {
     const grant = buildGrant();
     for (const field of ["delegationCapability", "bashElevated", "requesterModel"]) {

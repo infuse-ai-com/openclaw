@@ -349,6 +349,10 @@ export async function resolveGatewayScopedTools(
     runId: params.runId,
     inboundEventKind: params.inboundEventKind,
     sourceReplyDeliveryMode,
+    reactionToolFinalByDefault:
+      params.currentConversationOrigin === "run-bound-grant"
+        ? params.reactionToolFinalByDefault
+        : undefined,
     taskSuggestionDeliveryMode: params.taskSuggestionDeliveryMode,
     currentMessageId: params.currentMessageId,
     currentConversationOrigin: params.currentConversationOrigin,

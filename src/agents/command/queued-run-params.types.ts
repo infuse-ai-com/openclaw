@@ -76,6 +76,8 @@ export type QueuedAgentRunParams = {
   extraSystemPromptTurnContext?: { start: number; text: string };
   /** Visible source replies must use the message tool when set to message_tool_only. */
   sourceReplyDeliveryMode?: SourceReplyDeliveryMode;
+  /** Admitted policy for an omitted final flag on a reaction. */
+  reactionToolFinalByDefault?: boolean;
   /** Action sink available for model-proposed follow-up tasks. */
   taskSuggestionDeliveryMode?: TaskSuggestionDeliveryMode;
   suppressNextUserMessagePersistence?: boolean;

@@ -72,6 +72,7 @@ import {
 import { resolveSessionStableReplyMode } from "./session-stable-reply-mode.js";
 import {
   isInternalSourceReplyChannel,
+  resolveReactionToolFinalByDefault,
   resolveSourceReplyExpectation,
 } from "./source-reply-delivery-mode.js";
 import { shouldApplyStartupContext, buildSessionStartupContextPrelude } from "./startup-context.js";
@@ -226,6 +227,11 @@ export async function prepareReplyRunContext(params: RunPreparedReplyParams) {
       cfg,
       scheduledAutomation: opts?.scheduledAutomation !== undefined,
     });
+  const reactionToolFinalByDefault = resolveReactionToolFinalByDefault({
+    ctx: promptSessionCtx,
+    cfg,
+    scheduledAutomation: opts?.scheduledAutomation !== undefined,
+  });
   const replyOperationRunState = resolveReplyOperationRunState(opts);
   const setReplyCompletion = (evidence: Parameters<typeof resolveReplyCompletion>[1]) => {
     if (replyOperationRunState) {
@@ -720,6 +726,7 @@ export async function prepareReplyRunContext(params: RunPreparedReplyParams) {
     buildPromptBodies,
     refreshInboundContextAfterAdmissionWait,
     terminalReplyExpectation,
+    reactionToolFinalByDefault,
   } as const;
 }
 

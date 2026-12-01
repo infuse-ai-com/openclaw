@@ -5,7 +5,10 @@ import { UI_PREFERENCE_DEFAULTS } from "../../packages/gateway-protocol/src/sche
 import { parseDurationMs } from "../cli/parse-duration.js";
 import { isValidCronExpression } from "../cron/expression.js";
 import { REPOSITORY_BRANCH_PREFIX_PATTERN } from "./repository-branch-prefix.js";
-import { SilentReplyPolicyConfigSchema } from "./zod-schema.agent-defaults.js";
+import {
+  ReplyCompletionPolicyConfigSchema,
+  SilentReplyPolicyConfigSchema,
+} from "./zod-schema.agent-defaults.js";
 import { ToolsSchema } from "./zod-schema.agent-runtime.js";
 import {
   addDuplicateAgentIdKeyIssues,
@@ -659,6 +662,7 @@ export const OpenClawSchemaShape = {
       z.string(),
       z.strictObject({
         silentReply: SilentReplyPolicyConfigSchema.optional(),
+        replyCompletion: ReplyCompletionPolicyConfigSchema.optional(),
       }),
     )
     .optional(),

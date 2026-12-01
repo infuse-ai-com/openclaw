@@ -45,6 +45,7 @@ type AttemptToolRunFacts = Pick<
   | "replyToMode"
   | "hasRepliedRef"
   | "sourceReplyDeliveryMode"
+  | "reactionToolFinalByDefault"
   | "messageToolFinalByDefault"
   | "taskSuggestionDeliveryMode"
 >;
@@ -122,6 +123,7 @@ export function buildEmbeddedAttemptToolRunContext(
     replyToMode: params.replyToMode,
     hasRepliedRef: params.hasRepliedRef,
     sourceReplyDeliveryMode: params.sourceReplyDeliveryMode,
+    reactionToolFinalByDefault: params.reactionToolFinalByDefault,
     messageToolFinalByDefault: params.messageToolFinalByDefault,
     taskSuggestionDeliveryMode: params.taskSuggestionDeliveryMode,
     requesterThinkingLevel: params.thinkLevel,
