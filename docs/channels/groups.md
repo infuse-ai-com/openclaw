@@ -141,6 +141,13 @@ Accepted group/channel requests normally receive an answer, but an explicit toke
 
 Plugin-owned conversation bindings are the exception. Once a plugin binds a thread and claims the inbound turn, the plugin's returned reply is the visible binding response; it does not need `message(action=send)`. That reply is plugin runtime output, not private model final text.
 
+Set `agents.defaults.replyCompletion.group: "message-or-reaction"` to let a
+confirmed reaction to the current inbound message complete an ordinary group or
+channel turn when `final` is omitted. Override the setting for one surface
+with `surfaces.<id>.replyCompletion.group`. The default `"message"` requires
+`final: true` for reaction-only completion. Pass `final: false` for
+acknowledgments that should leave the turn open.
+
 Typing indicators are still sent for direct group requests. Ambient always-on room events, when enabled, stay strict and quiet unless the agent calls the message tool.
 
 Sessions suppress verbose tool/progress summaries by default. Use `/verbose on` (or `/verbose full`) to show them for the current session while debugging, and `/verbose off` to return to final-reply-only behavior. Verbose state is per session and works the same in direct chats, groups, channels, and forum topics.

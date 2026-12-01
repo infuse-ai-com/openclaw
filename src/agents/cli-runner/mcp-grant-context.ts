@@ -244,6 +244,7 @@ export function buildCliMcpGrantContext(params: {
     accountId: normalizeOptionalString(params.run.agentAccountId),
     inboundEventKind: params.run.currentInboundEventKind,
     sourceReplyDeliveryMode: params.run.sourceReplyDeliveryMode,
+    reactionToolFinalByDefault: params.run.reactionToolFinalByDefault,
     ...(sourceReplyOnly ? { sourceReplyOnly: true } : {}),
     taskSuggestionDeliveryMode: params.run.taskSuggestionDeliveryMode,
     requireExplicitMessageTarget: params.requireExplicitMessageTarget ? true : undefined,

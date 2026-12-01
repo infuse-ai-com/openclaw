@@ -1,3 +1,4 @@
+import { normalizeLowercaseStringOrEmpty } from "@openclaw/normalization-core/string-coerce";
 import {
   isSyntheticSourceReplyTurn,
   resolveCommandReplyExpectation,
@@ -143,6 +144,30 @@ export function resolveSourceReplyExpectation(params: {
     return "optional";
   }
   return "required";
+}
+
+/** An omitted reaction final flag can complete an admitted ordinary group turn. */
+export function resolveReactionToolFinalByDefault(params: {
+  ctx: SourceReplyDeliveryModeContext;
+  cfg: OpenClawConfig;
+  scheduledAutomation?: boolean;
+}): boolean {
+  const { ctx, cfg } = params;
+  const chatType = normalizeChatType(ctx.ChatType);
+  if (
+    (chatType !== "group" && chatType !== "channel") ||
+    ctx.InboundEventKind === "room_event" ||
+    isSyntheticSourceReplyTurn({
+      inputProvenance: ctx.InputProvenance,
+      scheduledAutomation: params.scheduledAutomation,
+    }) ||
+    isExplicitCommandTurnContext(ctx, cfg)
+  ) {
+    return false;
+  }
+  const surface = normalizeLowercaseStringOrEmpty(ctx.Surface ?? ctx.Provider);
+  const surfacePolicy = surface ? cfg.surfaces?.[surface]?.replyCompletion?.group : undefined;
+  return (surfacePolicy ?? cfg.agents?.defaults?.replyCompletion?.group) === "message-or-reaction";
 }
 
 export function resolveFollowupReplyExpectation(queued: FollowupRun, cfg: OpenClawConfig) {

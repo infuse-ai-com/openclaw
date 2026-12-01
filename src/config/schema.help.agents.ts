@@ -203,6 +203,8 @@ export const AGENT_FIELD_HELP: Record<string, string> = {
   "agents.defaults.humanDelay.mode": 'Delay style for block replies ("off", "natural", "custom").',
   "agents.defaults.humanDelay.minMs": "Minimum delay in ms for custom humanDelay (default: 800).",
   "agents.defaults.humanDelay.maxMs": "Maximum delay in ms for custom humanDelay (default: 2500).",
+  "agents.defaults.replyCompletion.group":
+    'Use "message-or-reaction" to let a confirmed reaction on the inbound message complete an ordinary group turn when final is omitted. "message" requires final: true for reactions (default).',
   "agents.defaults.typingMode":
     'Controls when typing starts for agents: "never", "instant", "thinking", or "message". Per-agent typingMode overrides this default.',
   "agents.defaults.typingIntervalSeconds":

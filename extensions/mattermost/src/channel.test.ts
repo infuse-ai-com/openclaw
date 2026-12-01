@@ -440,6 +440,11 @@ describe("Mattermost actions", () => {
         { ...fixture, mode },
       );
       expect(result.content).toEqual([{ type: "text", text: expected }]);
+      expect(result.details).toEqual(
+        mode === "remove"
+          ? { ok: true, changed: true, removed: "thumbsup" }
+          : { ok: true, changed: true, added: "thumbsup" },
+      );
     },
   );
 

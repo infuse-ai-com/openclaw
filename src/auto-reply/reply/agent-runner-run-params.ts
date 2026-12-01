@@ -189,6 +189,7 @@ export function buildFallbackCandidateTurnParams(params: AgentFallbackCandidateC
     extraSystemPrompt: turn.followupRun.run.extraSystemPrompt,
     extraSystemPromptTurnContext: turn.followupRun.run.extraSystemPromptTurnContext,
     sourceReplyDeliveryMode: turn.followupRun.run.sourceReplyDeliveryMode,
+    reactionToolFinalByDefault: turn.followupRun.run.reactionToolFinalByDefault,
     ...(turn.followupRun.run.scheduledAutomation ? { requireExplicitMessageTarget: true } : {}),
     cleanupBundleMcpOnRunEnd: turn.opts?.cleanupBundleMcpOnRunEnd,
     silentReplyPromptMode: turn.followupRun.run.silentReplyPromptMode,
