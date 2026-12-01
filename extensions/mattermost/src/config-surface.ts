@@ -65,6 +65,10 @@ const mattermostChannelConfigUiHints = {
     },
     progress: {},
   }),
+  "streaming.progress.finalDelivery": {
+    label: "Mattermost Progress Final Delivery",
+    help: 'Use "separate" to send the answer as a new post and remove the progress post after confirmed delivery. The default is "in-place".',
+  },
 } satisfies Record<string, ChannelConfigUiHint>;
 
 export const MattermostChannelConfigSchema = buildChannelConfigSchema(MattermostConfigSchema, {

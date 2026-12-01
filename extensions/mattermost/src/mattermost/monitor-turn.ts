@@ -10,6 +10,7 @@ import {
   createMessageReceiptFromOutboundResults,
   createChannelProgressDraftCompositor,
   createLivePreviewLifecycle,
+  formatChannelProgressDraftText,
   listMessageReceiptPlatformIds,
 } from "openclaw/plugin-sdk/channel-outbound";
 import { getGlobalHookRunner } from "openclaw/plugin-sdk/plugin-runtime";
@@ -93,11 +94,19 @@ export async function dispatchMattermostInboundTurn(
   const draftProgressEnabled =
     draftPreviewEnabled &&
     (account.streamingMode === "progress" || shouldUpdateMattermostDraftToolProgress(account));
+  const separateProgressFinalDelivery =
+    account.streamingMode === "progress" &&
+    account.config.streaming?.progress?.finalDelivery === "separate";
+  const progressSeed = `${account.accountId}:${channelId}`;
+  const pinnedProgressLabel = separateProgressFinalDelivery
+    ? formatChannelProgressDraftText({ entry: account.config, lines: [], seed: progressSeed }).trim()
+    : "";
   const draftStream = draftPreviewEnabled
     ? createMattermostDraftStream({
         client,
         channelId,
         rootId: effectiveReplyToId,
+        postType: separateProgressFinalDelivery ? "custom_openclaw_progress" : undefined,
         chunkText: (value) =>
           core.channel.text.chunkMarkdownTextWithMode(
             core.channel.text.convertMarkdownTables(value, tableMode),
@@ -120,10 +129,15 @@ export async function dispatchMattermostInboundTurn(
     entry: account.config,
     mode: account.streamingMode,
     active: draftPreviewEnabled,
-    seed: `${account.accountId}:${channelId}`,
-    shouldStartNow: (line) => typeof line === "object" && line.kind === "item",
+    seed: progressSeed,
+    shouldStartNow: (line) =>
+      separateProgressFinalDelivery || (typeof line === "object" && line.kind === "item"),
     update: async (previewText, options) => {
-      draftStream?.update(previewText);
+      const text = pinnedProgressLabel ? previewText.trim() : previewText;
+      const alreadyLabeled = text === pinnedProgressLabel || text.startsWith(`${pinnedProgressLabel}\n`);
+      draftStream?.update(
+        pinnedProgressLabel && !alreadyLabeled ? `${pinnedProgressLabel}\n\n${text}` : text,
+      );
       if (options?.flush) {
         await draftStream?.flush();
       }
@@ -181,6 +195,9 @@ export async function dispatchMattermostInboundTurn(
   });
 
   const resolvePreviewFinalText = (text?: string): MattermostPreviewFinalResolution | undefined => {
+    if (separateProgressFinalDelivery) {
+      return undefined;
+    }
     const finalText = text ?? "";
     const resolution = draftStream?.resolveFinalText(finalText) ?? {
       kind: "full",
@@ -280,8 +297,10 @@ export async function dispatchMattermostInboundTurn(
     deliver: async (payloadEntry: ReplyPayload, info) => {
       if (info.kind === "final") {
         await enterBlockPreviewActivity("text");
-        // Final text uses only confirmed-visible generations, so join prior boundary work before deciding whether to edit in place.
-        await draftStream?.settleBoundaries();
+        if (!separateProgressFinalDelivery) {
+          // Join earlier preview writes before using them to decide what final text remains.
+          await draftStream?.settleBoundaries();
+        }
       }
       // A visible same-thread final can be a send or an in-place draft edit; either path records participation.
       let threadParticipationRecorded = false;
@@ -309,6 +328,7 @@ export async function dispatchMattermostInboundTurn(
         deliverPayload: async (payloadToDeliver) => {
           const finalTextResolution =
             info.kind === "final" &&
+            !separateProgressFinalDelivery &&
             !payloadToDeliver.isError &&
             payloadToDeliver.text !== undefined
               ? draftStream?.resolveFinalText(payloadToDeliver.text)
