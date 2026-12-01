@@ -99,7 +99,11 @@ export async function dispatchMattermostInboundTurn(
     account.config.streaming?.progress?.finalDelivery === "separate";
   const progressSeed = `${account.accountId}:${channelId}`;
   const pinnedProgressLabel = separateProgressFinalDelivery
-    ? formatChannelProgressDraftText({ entry: account.config, lines: [], seed: progressSeed }).trim()
+    ? formatChannelProgressDraftText({
+        entry: account.config,
+        lines: [],
+        seed: progressSeed,
+      }).trim()
     : "";
   const draftStream = draftPreviewEnabled
     ? createMattermostDraftStream({
@@ -134,7 +138,8 @@ export async function dispatchMattermostInboundTurn(
       separateProgressFinalDelivery || (typeof line === "object" && line.kind === "item"),
     update: async (previewText, options) => {
       const text = pinnedProgressLabel ? previewText.trim() : previewText;
-      const alreadyLabeled = text === pinnedProgressLabel || text.startsWith(`${pinnedProgressLabel}\n`);
+      const alreadyLabeled =
+        text === pinnedProgressLabel || text.startsWith(`${pinnedProgressLabel}\n`);
       draftStream?.update(
         pinnedProgressLabel && !alreadyLabeled ? `${pinnedProgressLabel}\n\n${text}` : text,
       );
