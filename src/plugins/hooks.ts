@@ -828,7 +828,11 @@ export function createHookRunner(
     ctx: PluginHookInboundClaimContext,
   ): Promise<PluginTargetedInboundClaimOutcome> {
     const pluginLoaded = registry.plugins.some(
-      (plugin) => plugin.id === pluginId && plugin.status === "loaded",
+      (plugin) =>
+        plugin.id === pluginId &&
+        plugin.status === "loaded" &&
+        (ctx.pluginBinding?.requiredOwner !== true ||
+          (plugin.rootDir ?? plugin.source) === ctx.pluginBinding.pluginRoot),
     );
     if (!pluginLoaded) {
       return { status: "missing_plugin" };

@@ -128,6 +128,19 @@ rechecks the selected adapter before committing. A failed or uncertain write
 does not authorize replay. Released synchronous selectors retain their current
 contract; bundled session listings await the internal owner.
 
+For managed intake, an active plugin can await
+`api.conversationRoutes.protect({ channel, accountId, conversationId, threadId })`
+before exposing the route. `inspect(scope)` returns protections the same
+plugin owns. A thread protection takes precedence over its room protection.
+Ordinary binding changes cannot replace or remove a required owner.
+
+The host runs the persisted owner's targeted `inbound_claim` handler before
+ordinary dispatch for protected conversations. An accepted claim returns
+`{ handled: true, disposition: "accepted" }` after taking durable custody.
+An unavailable owner or an unconfirmed claim leaves delivery with the
+ingress owner for retry. Mattermost applies this check to the original post
+before debouncing and mention handling.
+
 For directory ownership checks, implement
 `messaging.prepareConversationRouteOwnersAsync(inputs, inspectBindings)`. Await
 the supplied `inspectBindings(refs)` once for the batch to prepare binding facts

@@ -1,5 +1,6 @@
 export type PluginBindingMetadata = {
   pluginBindingOwner: "plugin";
+  requiredOwner?: true;
   pluginId: string;
   pluginName?: string;
   pluginRoot: string;
