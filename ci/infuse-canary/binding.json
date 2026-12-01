@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 3,
+  "repository": "infuse-ai-com/openclaw",
+  "bootstrapBranch": "build/canary-openclaw-v2026.11.13-r5",
+  "candidateBranch": "canary-openclaw-v2026.11.13",
+  "candidateCommit": "af19c3d5bd644ae188669858c76aae0f649f5f75",
+  "baseCommit": "4325eea797d92cc7782964e0c4a6f1c48a9b0ab0",
+  "sourceSha256": "80045ec9c0d2c2730fd4f43aff4f0f3bfdd041d6daf0f7992af2b0ce6d1d4e4d",
+  "sourcePaths": 66181,
+  "sourceBytes": 786246713,
+  "pnpmLockSha256": "2238edfe2d35a6488c7ba7d858be64acd33a24014d68e89dc97ee365f8bcbed3",
+  "buildTimestamp": "2026-12-01T23:16:01.058Z",
+  "version": "2026.11.13",
+  "plugins": [
+    "mattermost",
+    "codex",
+    "acpx",
+    "diagnostics-otel"
+  ],
+  "nodeImage": "docker.io/library/node:24.22.1-bookworm@sha256:6449e19d8184d84062525b6a7524def03146c2cb04a7f08b076680d0e8e4240a",
+  "nodeVersion": "24.22.1",
+  "pnpmVersion": "12.15.0",
+  "harnessProfile": "v2026.11.13",
+  "packageManager": "pnpm@12.15.0+sha512.b3951d6d6ff4a9f13dc7cf56cd28d2b8eb37dbcc9c68e52e1e1191873ea9f82a017287ab50baadc5ccc494f036c67c0e47eb13608c2fa36f47711b61ea128e61",
+  "compilerGraphs": 38,
+  "hostedCpus": 8,
+  "hostedMemoryGiB": 23,
+  "runnerLabel": "blacksmith-8vcpu-ubuntu-2404",
+  "workflowId": 417706371,
+  "buildAttempt": 5
+}
