@@ -42,9 +42,9 @@ import {
   normalizeOptionalString,
 } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { sanitizeAssistantVisibleText } from "openclaw/plugin-sdk/text-chunking";
-import { textResult } from "openclaw/plugin-sdk/tool-results";
 import { mattermostApprovalAuth } from "./approval-auth.js";
 import { normalizeMattermostAllowEntry as normalizeAllowEntry } from "./channel-config-shared.js";
+import { toMattermostReactionResult } from "./channel-reaction-result.js";
 import {
   createMattermostDeliveryProgressReporter,
   toMattermostOutboundResult,
@@ -346,14 +346,7 @@ const mattermostMessageActions: ChannelMessageActionAdapter = {
       throw new Error(result.error);
     }
 
-    return textResult(
-      remove
-        ? `Removed reaction :${emojiName}: from ${postId}`
-        : `Reacted with :${emojiName}: on ${postId}`,
-      remove
-        ? { ok: true, changed: true, removed: emojiName }
-        : { ok: true, changed: true, added: emojiName },
-    );
+    return toMattermostReactionResult({ remove, emojiName, postId });
   },
 };
 

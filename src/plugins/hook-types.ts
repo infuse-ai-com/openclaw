@@ -42,6 +42,7 @@ import type {
   PluginHookMessageContext,
   PluginHookInboundClaimContext,
   PluginHookInboundClaimEvent,
+  PluginHookInboundClaimResult,
 } from "./hook-message.types.js";
 import type { PluginHookReplyDispatchEvent } from "./hook-reply-dispatch-event.types.js";
 import type { PluginHookRunStoppedHandler } from "./hook-run-stopped.types.js";
@@ -94,6 +95,7 @@ export type {
 export type {
   PluginHookInboundClaimContext,
   PluginHookInboundClaimEvent,
+  PluginHookInboundClaimResult,
   PluginHookInboundMessageMetadata,
   PluginHookLocation,
   PluginHookMediaFact,
@@ -336,13 +338,6 @@ type PluginHookAfterCompactionEvent = {
   sessionFile?: string;
   /** Physical session generation replaced by this compaction, when it rotated. */
   previousSessionId?: string;
-};
-
-export type PluginHookInboundClaimResult = {
-  handled: boolean;
-  /** Required routes accept only after the owner has committed custody. */
-  disposition?: "accepted" | "retryable" | "blocked";
-  reply?: ReplyPayload;
 };
 
 export type PluginHookBeforeDispatchEvent = {
