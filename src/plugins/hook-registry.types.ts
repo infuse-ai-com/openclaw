@@ -1,6 +1,5 @@
 import type { HookEntry } from "../hooks/types.js";
 import type { PluginHookRegistration as TypedPluginHookRegistration } from "./hook-types.js";
-import type { PluginRecord } from "./registry-types.js";
 
 /** Legacy hook registration stored by the global hook runner registry. */
 type PluginLegacyHookRegistration = {
@@ -19,8 +18,11 @@ export type HookRunnerRegistry = {
 
 /** Global hook runner registry snapshot with plugin load status. */
 export type GlobalHookRunnerRegistry = HookRunnerRegistry & {
-  plugins: Array<
-    Pick<PluginRecord, "id" | "packageVersion" | "rootDir" | "status"> &
-      Partial<Pick<PluginRecord, "source">>
-  >;
+  plugins: Array<{
+    id: string;
+    packageVersion?: string;
+    rootDir?: string;
+    source?: string;
+    status: "loaded" | "disabled" | "error";
+  }>;
 };
