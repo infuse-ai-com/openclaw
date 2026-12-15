@@ -424,6 +424,10 @@ openclaw message read --channel mattermost --target channel:<channelId> --limit 
 - `messageId` is the Mattermost post id.
 - `emoji` accepts names like `thumbsup` or `:+1:` (colons are optional).
 - Set `remove=true` (boolean) to remove a reaction.
+- Pass `final=true` to complete the source turn after Mattermost confirms a
+  reaction to the inbound post. In groups, the
+  [reply completion policy](/channels/groups#visible-replies) can make this
+  automatic when `final` is omitted.
 - Reaction add/remove events are forwarded as system events to the routed agent session, subject to the same DM/group policy checks as messages.
 
 Examples:

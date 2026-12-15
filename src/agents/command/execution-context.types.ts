@@ -39,6 +39,7 @@ export type AgentRunMessageContext = Pick<
   | "gitContributorProfileId"
   | "mcpRequesterProfileId"
   | "sourceReplyDeliveryMode"
+  | "reactionToolFinalByDefault"
   | "taskSuggestionDeliveryMode"
 > & {
   /** Opaque host-issued capability for current-turn channel message actions. */
