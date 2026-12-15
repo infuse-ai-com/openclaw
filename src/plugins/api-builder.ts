@@ -49,6 +49,12 @@ export const pluginApiDefaultHandlers = {
   registerWebFetchProvider: () => {},
   registerWebSearchProvider: () => {},
   registerInteractiveHandler: () => {},
+  conversationRoutes: {
+    protect: async () => {
+      throw new Error("Conversation route owner is unavailable");
+    },
+    inspect: async () => null,
+  },
   onConversationBindingResolved: () => {},
   registerCommand: () => {},
   registerContextEngine: () => {},

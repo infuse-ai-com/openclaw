@@ -553,6 +553,18 @@ export async function resolveCurrentConversationBindingRecordAsync(
   return structuredClone(result);
 }
 
+export async function protectCurrentConversationBindingAsync(
+  input: SessionBindingRecord,
+  assertCurrent: () => void,
+): Promise<SessionBindingRecord> {
+  const context = captureOpenClawStateWorkerContext();
+  return await runOpenClawStateWorkerOperation(
+    context,
+    (scope) => scope.execute({ type: "conversationBindings.protect", input }),
+    bindingWriteOptions(context, assertCurrent),
+  );
+}
+
 /** Reads one live ordered selection without repairing rows or inheriting discovery snapshots. */
 export async function readCurrentConversationBindingSelectionAsync(
   refs: readonly ConversationRef[],
