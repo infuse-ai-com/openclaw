@@ -23,6 +23,7 @@ export function createMattermostDraftStream(params: {
   client: MattermostClient;
   channelId: string;
   rootId?: string;
+  postType?: string;
   chunkText?: (text: string) => string[];
   log?: (message: string) => void;
   warn?: (message: string) => void;
@@ -111,6 +112,7 @@ export function createMattermostDraftStream(params: {
           channelId: params.channelId,
           message: normalized,
           rootId: params.rootId,
+          postType: params.postType,
         });
         target.postId = sent.id;
         target.lastProviderText = sent.message ?? normalized;
@@ -150,7 +152,13 @@ export function createMattermostDraftStream(params: {
     },
     isValidMessageId: (value: unknown): value is string =>
       typeof value === "string" && value.length > 0,
-    deleteMessage: (postId) => deleteMattermostPost(params.client, postId),
+    deleteMessage: async (postId) => {
+      // Deleting a root on Mattermost cascades to its replies. Never retire one as progress.
+      if (params.postType === "custom_openclaw_progress" && !params.rootId) {
+        return;
+      }
+      await deleteMattermostPost(params.client, postId);
+    },
     warn: params.warn,
     warnPrefix: "mattermost stream preview cleanup failed",
   });
@@ -221,6 +229,7 @@ export function createMattermostDraftStream(params: {
             channelId: params.channelId,
             message: firstChunk,
             rootId: params.rootId,
+            postType: params.postType,
           });
           recordPublishedAssistantPart(firstPost.id, firstPost.message ?? firstChunk, 0);
         }
@@ -229,6 +238,7 @@ export function createMattermostDraftStream(params: {
             channelId: params.channelId,
             message: chunk,
             rootId: params.rootId,
+            postType: params.postType,
           });
           recordPublishedAssistantPart(post.id, post.message ?? chunk, publishedAssistantOffset);
         }

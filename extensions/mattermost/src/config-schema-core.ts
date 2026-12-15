@@ -79,7 +79,9 @@ const MattermostNetworkSchema = z
 
 const MattermostStreamingSchema = ChannelPreviewStreamingConfigSchema.extend({
   preview: ChannelStreamingPreviewSchema.omit({ chunk: true }).optional(),
-  progress: ChannelStreamingProgressSchema.omit({ commentary: true, narration: true }).optional(),
+  progress: ChannelStreamingProgressSchema.omit({ commentary: true, narration: true })
+    .extend({ finalDelivery: z.enum(["in-place", "separate"]).optional() })
+    .optional(),
 });
 
 const MattermostReplyToModeSchema = z.enum(["off", "first", "all", "batched"]);

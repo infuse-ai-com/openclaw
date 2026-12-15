@@ -124,6 +124,22 @@ function createProviderPostFixture(
 }
 
 describe("createMattermostDraftStream", () => {
+  it.each([undefined, "source-post"])(
+    "only deletes separate progress nested under a source post (root %s)",
+    async (rootId) => {
+      const { publish, requestMock, stream } = createDraftStreamFixture({
+        postType: "custom_openclaw_progress",
+        rootId,
+      });
+      await publish("Working");
+      await stream.clear();
+      expect(requestMock.mock.calls.some(([, init]) => init?.method === "DELETE")).toBe(
+        Boolean(rootId),
+      );
+      expect(requestMock.mock.calls.some(([path]) => path.endsWith("/thread"))).toBe(false);
+    },
+  );
+
   it.each([{ timing: "immediately after retraction" }, { timing: "while deletion is pending" }])(
     "keeps the identical plan replacement $timing",
     async ({ timing }) => {
