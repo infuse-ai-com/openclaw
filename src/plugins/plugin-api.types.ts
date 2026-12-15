@@ -28,7 +28,10 @@ import type {
   WorkerProvider,
 } from "./capability-provider.types.js";
 import type { CliBackendPlugin } from "./cli-backend.types.js";
-import type { PluginConversationBindingResolvedEvent } from "./conversation-binding.types.js";
+import type {
+  PluginConversationBindingResolvedEvent,
+  PluginRequiredConversationRoutes,
+} from "./conversation-binding.types.js";
 import type {
   PluginGatewayAccessPolicy,
   PluginGatewayAccessPolicyV2,
@@ -392,6 +395,7 @@ export type OpenClawPluginApi = {
   /** Register a web search provider (web search capability). */
   registerWebSearchProvider: (provider: WebSearchProviderPlugin) => void;
   registerInteractiveHandler: (registration: PluginInteractiveHandlerRegistration) => void;
+  conversationRoutes: PluginRequiredConversationRoutes;
   onConversationBindingResolved: (
     handler: (event: PluginConversationBindingResolvedEvent) => void | Promise<void>,
   ) => void;

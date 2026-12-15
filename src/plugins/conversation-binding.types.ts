@@ -13,6 +13,7 @@ export type PluginConversationBindingResolutionDecision = "allow-once" | "allow-
 
 /** Stored binding between a plugin and an external channel conversation. */
 export type PluginConversationBinding = {
+  requiredOwner?: true;
   bindingId: string;
   pluginId: string;
   pluginName?: string;
@@ -26,6 +27,23 @@ export type PluginConversationBinding = {
   summary?: string;
   detachHint?: string;
   data?: Record<string, unknown>;
+};
+
+export type PluginRequiredConversationRouteScope = {
+  channel: string;
+  accountId: string;
+  conversationId: string;
+  threadId?: string;
+};
+
+export type PluginRequiredConversationRoutes = {
+  protect(
+    params: PluginRequiredConversationRouteScope & {
+      targetSessionKey?: string;
+      data?: Record<string, unknown>;
+    },
+  ): Promise<PluginConversationBinding>;
+  inspect(scope: PluginRequiredConversationRouteScope): Promise<PluginConversationBinding | null>;
 };
 
 /** Result returned when a plugin asks to bind to a conversation. */
