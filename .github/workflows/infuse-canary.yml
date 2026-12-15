@@ -42,7 +42,7 @@ concurrency:
 jobs:
   build:
     if: (inputs.operation == 'build' || inputs.operation == 'activation') && github.repository == 'infuse-ai-com/openclaw' && github.ref == 'refs/heads/main'
-    runs-on: ${{ (inputs.build_ref == 'build/canary-openclaw-v2026.11.13' || startsWith(inputs.build_ref, 'build/canary-openclaw-v2026.11.13-r')) && 'blacksmith-8vcpu-ubuntu-2404' || 'blacksmith-16vcpu-ubuntu-2404' }}
+    runs-on: ${{ (inputs.build_ref == 'build/canary-openclaw-v2026.11.13' || startsWith(inputs.build_ref, 'build/canary-openclaw-v2026.11.13-r') || inputs.build_ref == 'build/canary-openclaw-v2026.12.12' || startsWith(inputs.build_ref, 'build/canary-openclaw-v2026.12.12-r')) && 'blacksmith-8vcpu-ubuntu-2404' || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 720
     env:
       INFUSE_CANARY_BUILD_REF: ${{ inputs.build_ref }}
@@ -110,7 +110,7 @@ jobs:
               raise SystemExit("build branch is invalid")
           runner_label = (
               "blacksmith-8vcpu-ubuntu-2404"
-              if build_match.group(1) == "2026.11.13"
+              if build_match.group(1) in ("2026.11.13", "2026.12.12")
               else "blacksmith-16vcpu-ubuntu-2404"
           )
           if value.get("runnerLabel") != runner_label:
