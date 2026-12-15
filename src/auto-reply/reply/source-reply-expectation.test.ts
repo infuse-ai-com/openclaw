@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { MsgContext } from "../templating.js";
-import { resolveSourceReplyExpectation } from "./source-reply-delivery-mode.js";
+import {
+  resolveReactionToolFinalByDefault,
+  resolveSourceReplyExpectation,
+} from "./source-reply-delivery-mode.js";
 
 const ctx: MsgContext = {
   ChatType: "channel",
@@ -29,6 +32,28 @@ describe("implicit thread reply expectation", () => {
       ).toBe(expected);
     },
   );
+});
+
+describe("reaction reply completion policy", () => {
+  it.each([
+    { name: "ordinary group turn", overrides: {}, expected: true },
+    { name: "direct chat", overrides: { ChatType: "direct" }, expected: false },
+    { name: "room event", overrides: { InboundEventKind: "room_event" }, expected: false },
+    { name: "slash command", overrides: { CommandSource: "native" }, expected: false },
+    { name: "scheduled automation", overrides: {}, scheduledAutomation: true, expected: false },
+    { name: "surface override", overrides: { Surface: " MATTERMOST " }, expected: false },
+  ] as const)("uses the admitted policy for $name", (scenario) => {
+    expect(
+      resolveReactionToolFinalByDefault({
+        ctx: { ...ctx, ...scenario.overrides },
+        cfg: {
+          agents: { defaults: { replyCompletion: { group: "message-or-reaction" } } },
+          surfaces: { mattermost: { replyCompletion: { group: "message" } } },
+        },
+        scheduledAutomation: "scheduledAutomation" in scenario && scenario.scheduledAutomation,
+      }),
+    ).toBe(scenario.expected);
+  });
 });
 
 it.each([undefined, { kind: "external_user" }] as const)(
