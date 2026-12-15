@@ -20,7 +20,7 @@ import { projectAgentEndEvent, withAgentRunId } from "./hook-agent-observations.
 import { mergeBeforeAgentFinalize } from "./hook-before-agent-finalize.js";
 import { createChannelIngressHookRunner } from "./hook-channel-ingress.js";
 import { readClaimingHookAdmission } from "./hook-claim-admission.js";
-import { isHookContextEligible } from "./hook-context-eligibility.js";
+import { hasInboundClaimPlugin, isHookContextEligible } from "./hook-context-eligibility.js";
 import {
   type GateHookResult,
   type InputGateDecision,
@@ -857,10 +857,7 @@ export function createHookRunner(
     event: PluginHookInboundClaimEvent,
     ctx: PluginHookInboundClaimContext,
   ): Promise<PluginTargetedInboundClaimOutcome> {
-    const pluginLoaded = registry.plugins.some(
-      (plugin) => plugin.id === pluginId && plugin.status === "loaded",
-    );
-    if (!pluginLoaded) {
+    if (!hasInboundClaimPlugin(registry.plugins, pluginId, ctx.pluginBinding)) {
       return { status: "missing_plugin" };
     }
     const hooks = getHooksForNameAndPlugin(registry, "inbound_claim", pluginId);

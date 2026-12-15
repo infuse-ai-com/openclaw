@@ -42,6 +42,7 @@ import type {
   PluginHookMessageContext,
   PluginHookInboundClaimContext,
   PluginHookInboundClaimEvent,
+  PluginHookInboundClaimResult,
 } from "./hook-message.types.js";
 import { MODEL_HOOK_METADATA, type ModelRequestHooks } from "./hook-model.types.js";
 import type { PluginHookReplyDispatchEvent } from "./hook-reply-dispatch-event.types.js";
@@ -94,6 +95,7 @@ export type {
 export type {
   PluginHookInboundClaimContext,
   PluginHookInboundClaimEvent,
+  PluginHookInboundClaimResult,
   PluginHookInboundMessageMetadata,
   PluginHookLocation,
   PluginHookMediaFact,
@@ -335,11 +337,6 @@ type PluginHookAfterCompactionEvent = {
   sessionFile?: string;
   /** Physical session generation replaced by this compaction, when it rotated. */
   previousSessionId?: string;
-};
-
-export type PluginHookInboundClaimResult = {
-  handled: boolean;
-  reply?: ReplyPayload;
 };
 
 export type PluginHookBeforeDispatchEvent = {

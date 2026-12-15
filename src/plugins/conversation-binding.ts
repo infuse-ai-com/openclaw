@@ -186,6 +186,10 @@ export function toPluginConversationBinding(
   const metadata = record.metadata;
   return {
     bindingId: record.bindingId,
+    requiredOwner: metadata.requiredOwner === true ? true : undefined,
+    ...(metadata.requiredOwner === true && record.conversation.parentConversationId
+      ? { threadId: record.conversation.conversationId }
+      : {}),
     pluginId: metadata.pluginId,
     pluginName: metadata.pluginName,
     pluginRoot: metadata.pluginRoot,

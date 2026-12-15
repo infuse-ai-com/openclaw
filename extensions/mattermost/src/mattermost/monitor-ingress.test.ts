@@ -366,6 +366,17 @@ it.each([
   expect(defaultDispatch).not.toHaveBeenCalled();
 });
 
+it("settles a completed owner claim before handoff and ignores a replay", async () => {
+  const claimed = vi.fn<MattermostIngressDispatch>(async () => ({ kind: "completed" as const }));
+  const monitor = startMonitor(queue, claimed);
+  await monitor.receive(postedEvent("managed-root"));
+  await monitor.waitForIdle();
+  expect(await queue.listPending({ limit: "all" })).toEqual([]);
+  await monitor.receive(postedEvent("managed-root"));
+  await monitor.waitForIdle();
+  expect(claimed).toHaveBeenCalledTimes(1);
+});
+
 it.each([
   ["post-auth", "401 Unauthorized: invalid token", true],
   ["post-transient", "503 Service Unavailable", false],

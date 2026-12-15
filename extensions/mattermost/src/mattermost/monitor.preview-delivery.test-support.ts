@@ -344,6 +344,85 @@ export function registerMattermostPreviewDeliveryTests(harness: {
     expect(updates.join("\n")).not.toContain("<progress");
   });
 
+  it.each([
+    { delivery: "confirmed", newerPostId: undefined },
+    { delivery: "confirmed", newerPostId: "intervening-post" },
+    { delivery: "failed", newerPostId: undefined },
+  ] as const)(
+    "keeps progress separate on $delivery delivery with newer post $newerPostId",
+    async ({ delivery, newerPostId }) => {
+      const progressConfig = withStreaming({
+        mode: "progress",
+        progress: { finalDelivery: "separate" },
+      });
+      mockState.runtimeCore = createRuntimeCore(progressConfig);
+      let progressPostId: string | undefined = "progress-post";
+      const deletedPostIds: string[] = [];
+      const deleteCurrentMessage = vi.fn(async () => {});
+      mockState.createMattermostDraftStream.mockReturnValue(
+        createFinalDraft({
+          postId: vi.fn(() => progressPostId),
+          deleteCurrentMessage,
+          findPostAfter: async () => newerPostId,
+          clear: vi.fn(async () => {
+            if (progressPostId) {
+              deletedPostIds.push(progressPostId);
+              progressPostId = undefined;
+            }
+          }),
+        }),
+      );
+      mockState.updateMattermostPost.mockResolvedValue({
+        id: "progress-post",
+        message: "Completed result",
+      });
+      const receipt = createMessageReceiptFromOutboundResults({
+        results: [{ channel: "mattermost", messageId: "final-post", channelId: "chan-1" }],
+        kind: "text",
+      });
+      const sendFinal = async () => {
+        expect(deletedPostIds).toEqual([]);
+        if (delivery === "failed") {
+          throw new Error("final send failed");
+        }
+        return { receipt, content: "Completed result" };
+      };
+      mockState.dispatchInboundMessage.mockImplementation(async ({ replyOptions: reply }) => {
+        try {
+          await reply?.onPlanUpdate?.({
+            phase: "update",
+            steps: [{ step: "Inspect", status: "in_progress" }],
+          });
+          await reply?.onPlanUpdate?.({ phase: "update", steps: [] });
+          const result = dispatcher().deliver({ text: "Completed result" }, { kind: "final" });
+          if (delivery === "failed") {
+            await expect(result).rejects.toThrow("final send failed");
+          } else {
+            await result;
+          }
+        } finally {
+          mockState.abortController?.abort();
+        }
+      });
+
+      await mockState.sendMessageMattermost.withImplementation(sendFinal, async () => {
+        await receivePost({ id: "separate-final", message: "finish the task" }, progressConfig);
+      });
+
+      expect(deleteCurrentMessage).not.toHaveBeenCalled();
+      expect(mockState.createMattermostDraftStream).toHaveBeenCalledWith(
+        expect.objectContaining({ rootId: "separate-final", postType: "custom_openclaw_progress" }),
+      );
+      expect(mockState.updateMattermostPost).not.toHaveBeenCalled();
+      expect(mockState.sendMessageMattermost).toHaveBeenCalledExactlyOnceWith(
+        "channel:chan-1",
+        "Completed result",
+        expect.objectContaining({ accountId: "default" }),
+      );
+      expect(deletedPostIds).toEqual(delivery === "confirmed" ? ["progress-post"] : []);
+    },
+  );
+
   it("finalizes only the current block when the terminal reply is cumulative", async () => {
     const blockConfig = withStreaming({ mode: "block" }, "[bot]");
     mockState.runtimeCore = createRuntimeCore(blockConfig);
